@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing & Invoices - MedFlow Clinic Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .gradient-text { background: linear-gradient(135deg, #2563eb, #0891b2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .medical-gradient { background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); }
+        .status-paid { background: #dcfce7; color: #166534; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-overdue { background: #fee2e2; color: #991b1b; }
+        .invoice-item { transition: all 0.2s ease; }
+        .invoice-item:hover { background-color: #f9fafb; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold gradient-text">MedFlow</h1>
+                    </div>
+                    <div class="hidden md:block ml-10">
+                        <div class="flex items-baseline space-x-4">
+                            <a href="index.html" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors">Dashboard</a>
+                            <a href="patients.html" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors">Patients</a>
+                            <a href="doctors.html" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors">Doctors</a>
+                            <a href="appointments.html" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors">Appointments</a>
+                            <a href="billing.html" class="bg-blue-100 text-blue-700 px-3 py-2 rounded-md text-sm font-medium">Billing</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="bg-gray-100 p-2 rounded-full text-gray-600 hover:text-gray-900 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5-5-5h5v-12"></path>
+                        </svg>
+                    </button>
+                    <div class="relative">
+                        <img class="w-8 h-8 rounded-full" src="resources/doctor-1.png" alt="Admin">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="medical-gradient">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900">Billing & Invoices</h2>
+                    <p class="text-gray-600 mt-2">Manage invoices, payments, and financial records</p>
+                </div>
+                <button onclick="showCreateInvoiceModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105">
+                    <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Create Invoice
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Financial Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-green-100">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Total Revenue</p>
+                        <p class="text-2xl font-bold text-gray-900" id="total-revenue">$124,560</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-blue-100">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Total Invoices</p>
+                        <p class="text-2xl font-bold text-gray-900" id="total-invoices">342</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-orange-100">
+                        <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Pending Payments</p>
+                        <p class="text-2xl font-bold text-gray-900" id="pending-payments">$8,450</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-red-100">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Overdue Amount</p>
+                        <p class="text-2xl font-bold text-gray-900" id="overdue-amount">$2,340</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revenue Chart -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-8">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Revenue Trends</h3>
+            <div id="revenue-trends-chart" style="height: 300px;"></div>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Search Invoices</label>
+                    <div class="relative">
+                        <input type="text" id="invoice-search" placeholder="Search by patient, ID, amount..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <svg class="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                    <select id="invoice-status-filter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Status</option>
+                        <option value="paid">Paid</option>
+                        <option value="pending">Pending</option>
+                        <option value="overdue">Overdue</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Date Range</label>
+                    <select id="invoice-date-filter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Dates</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                        <option value="year">This Year</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button onclick="filterInvoices()" class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors">Filter</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 card-hover cursor-pointer" onclick="showCreateInvoiceModal()">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-blue-100">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Create Invoice</h3>
+                        <p class="text-sm text-gray-600">Generate new invoice</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 card-hover cursor-pointer" onclick="showPaymentModal()">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-green-100">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Record Payment</h3>
+                        <p class="text-sm text-gray-600">Mark invoice as paid</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 card-hover cursor-pointer" onclick="generateReport()">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-teal-100">
+                        <svg class="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Generate Report</h3>
+                        <p class="text-sm text-gray-600">Financial reports</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoices List -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-gray-900">Recent Invoices</h3>
+                    <div class="flex space-x-2">
+                        <button onclick="exportInvoices()" class="px-4 py-2 text-sm bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors">Export</button>
+                        <button onclick="showBulkPaymentModal()" class="px-4 py-2 text-sm bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors">Bulk Payment</button>
+                    </div>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Invoice</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Services</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoices-table-body" class="bg-white divide-y divide-gray-200">
+                        <!-- Invoice rows will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Invoice Modal -->
+    <div id="create-invoice-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg p-6 w-full max-w-4xl max-h-screen overflow-y-auto">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Create New Invoice</h3>
+                <form id="create-invoice-form">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Patient Information -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Patient *</label>
+                            <select name="patientId" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                                <option value="">Select Patient</option>
+                                <option value="P001">John Smith</option>
+                                <option value="P002">Sarah Johnson</option>
+                                <option value="P003">Michael Davis</option>
+                                <option value="P004">Emily Wilson</option>
+                                <option value="P005">David Brown</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Invoice Date</label>
+                            <input type="date" name="invoiceDate" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" value="${new Date().toISOString().split('T')[0]}">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Due Date</label>
+                            <input type="date" name="dueDate" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Doctor</label>
+                            <select name="doctorId" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Select Doctor</option>
+                                <option value="DR001">Dr. Sarah Smith</option>
+                                <option value="DR002">Dr. Michael Johnson</option>
+                                <option value="DR003">Dr. Emily Williams</option>
+                                <option value="DR004">Dr. David Brown</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Services/Items -->
+                    <div class="mt-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h4 class="text-lg font-medium text-gray-900">Services & Items</h4>
+                            <button type="button" onclick="addInvoiceItem()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm transition-colors">Add Item</button>
+                        </div>
+                        <div id="invoice-items-container" class="space-y-4">
+                            <!-- Invoice items will be added here -->
+                        </div>
+                    </div>
+
+                    <!-- Invoice Summary -->
+                    <div class="mt-6 bg-gray-50 p-4 rounded-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm font-medium text-gray-700">Subtotal:</span>
+                            <span class="text-sm text-gray-900" id="invoice-subtotal">$0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm font-medium text-gray-700">Tax (8%):</span>
+                            <span class="text-sm text-gray-900" id="invoice-tax">$0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center border-t border-gray-200 pt-2">
+                            <span class="text-lg font-semibold text-gray-900">Total:</span>
+                            <span class="text-lg font-semibold text-gray-900" id="invoice-total">$0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Additional Notes -->
+                    <div class="mt-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Additional Notes</label>
+                        <textarea name="notes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" placeholder="Any additional notes or instructions..."></textarea>
+                    </div>
+
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" onclick="hideCreateInvoiceModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors">Create Invoice</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg p-6 w-full max-w-md">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Record Payment</h3>
+                <form id="payment-form">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Invoice</label>
+                            <select name="invoiceId" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                                <option value="">Select Invoice</option>
+                                <option value="INV001">INV001 - John Smith - $250.00</option>
+                                <option value="INV002">INV002 - Sarah Johnson - $180.00</option>
+                                <option value="INV003">INV003 - Michael Davis - $320.00</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Payment Amount</label>
+                            <input type="number" name="amount" step="0.01" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
+                            <select name="paymentMethod" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                                <option value="">Select Method</option>
+                                <option value="cash">Cash</option>
+                                <option value="card">Credit/Debit Card</option>
+                                <option value="bank">Bank Transfer</option>
+                                <option value="check">Check</option>
+                                <option value="insurance">Insurance</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Payment Date</label>
+                            <input type="date" name="paymentDate" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" value="${new Date().toISOString().split('T')[0]}">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Reference Number</label>
+                            <input type="text" name="referenceNumber" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" placeholder="Transaction ID, Check Number, etc.">
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" onclick="hidePaymentModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-md transition-colors">Record Payment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center">
+                <p class="text-gray-600 text-sm">© 2024 MedFlow Clinic Management System. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Billing management specific functionality
+        let invoicesData = [];
+        let invoiceItems = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadInvoicesData();
+            initializeRevenueChart();
+            initializeInvoiceFilters();
+        });
+
+        function loadInvoicesData() {
+            invoicesData = [
+                {
+                    id: 'INV001',
+                    patientId: 'P001',
+                    patientName: 'John Smith',
+                    patientAvatar: 'resources/patient-avatars/patient-1.png',
+                    doctorId: 'DR001',
+                    doctorName: 'Dr. Sarah Smith',
+                    invoiceDate: '2024-09-15',
+                    dueDate: '2024-09-30',
+                    status: 'paid',
+                    subtotal: 250.00,
+                    tax: 20.00,
+                    total: 270.00,
+                    items: [
+                        { description: 'Consultation Fee', quantity: 1, rate: 200.00, amount: 200.00 },
+                        { description: 'Blood Test', quantity: 1, rate: 50.00, amount: 50.00 }
+                    ],
+                    notes: 'Regular checkup and blood work'
+                },
+                {
+                    id: 'INV002',
+                    patientId: 'P002',
+                    patientName: 'Sarah Johnson',
+                    patientAvatar: 'resources/patient-avatars/patient-2.png',
+                    doctorId: 'DR002',
+                    doctorName: 'Dr. Michael Johnson',
+                    invoiceDate: '2024-09-16',
+                    dueDate: '2024-10-01',
+                    status: 'pending',
+                    subtotal: 180.00,
+                    tax: 14.40,
+                    total: 194.40,
+                    items: [
+                        { description: 'Neurology Consultation', quantity: 1, rate: 150.00, amount: 150.00 },
+                        { description: 'EEG Test', quantity: 1, rate: 30.00, amount: 30.00 }
+                    ],
+                    notes: 'Neurological examination and EEG'
+                },
+                {
+                    id: 'INV003',
+                    patientId: 'P003',
+                    patientName: 'Michael Davis',
+                    patientAvatar: 'resources/patient-avatars/patient-3.png',
+                    doctorId: 'DR003',
+                    doctorName: 'Dr. Emily Williams',
+                    invoiceDate: '2024-09-17',
+                    dueDate: '2024-10-02',
+                    status: 'overdue',
+                    subtotal: 320.00,
+                    tax: 25.60,
+                    total: 345.60,
+                    items: [
+                        { description: 'Pediatric Consultation', quantity: 1, rate: 180.00, amount: 180.00 },
+                        { description: 'Vaccination', quantity: 2, rate: 70.00, amount: 140.00 }
+                    ],
+                    notes: 'Pediatric visit and vaccinations'
+                },
+                {
+                    id: 'INV004',
+                    patientId: 'P004',
+                    patientName: 'Emily Wilson',
+                    patientAvatar: 'resources/patient-avatars/patient-1.png',
+                    doctorId: 'DR004',
+                    doctorName: 'Dr. David Brown',
+                    invoiceDate: '2024-09-18',
+                    dueDate: '2024-10-03',
+                    status: 'paid',
+                    subtotal: 450.00,
+                    tax: 36.00,
+                    total: 486.00,
+                    items: [
+                        { description: 'Orthopedic Surgery', quantity: 1, rate: 400.00, amount: 400.00 },
+                        { description: 'X-Ray', quantity: 1, rate: 50.00, amount: 50.00 }
+                    ],
+                    notes: 'Knee surgery and post-op X-ray'
+                },
+                {
+                    id: 'INV005',
+                    patientId: 'P005',
+                    patientName: 'David Brown',
+                    patientAvatar: 'resources/patient-avatars/patient-2.png',
+                    doctorId: 'DR005',
+                    doctorName: 'Dr. Lisa Davis',
+                    invoiceDate: '2024-09-19',
+                    dueDate: '2024-10-04',
+                    status: 'pending',
+                    subtotal: 150.00,
+                    tax: 12.00,
+                    total: 162.00,
+                    items: [
+                        { description: 'Dermatology Consultation', quantity: 1, rate: 120.00, amount: 120.00 },
+                        { description: 'Skin Biopsy', quantity: 1, rate: 30.00, amount: 30.00 }
+                    ],
+                    notes: 'Skin examination and biopsy'
+                }
+            ];
+
+            renderInvoicesTable();
+        }
+
+        function renderInvoicesTable() {
+            const tbody = document.getElementById('invoices-table-body');
+            tbody.innerHTML = '';
+
+            invoicesData.forEach(invoice => {
+                const row = document.createElement('tr');
+                row.className = 'invoice-item hover:bg-gray-50 transition-colors';
+                
+                const statusClass = getStatusClass(invoice.status);
+                const services = invoice.items.map(item => item.description).join(', ');
+
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${invoice.id}</div>
+                        <div class="text-sm text-gray-500">Dr. ${invoice.doctorName}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img class="w-10 h-10 rounded-full" src="${invoice.patientAvatar}" alt="${invoice.patientName}">
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${invoice.patientName}</div>
+                                <div class="text-sm text-gray-500">ID: ${invoice.patientId}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm text-gray-900 truncate max-w-xs">${services}</div>
+                        <div class="text-sm text-gray-500">${invoice.items.length} items</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">$${invoice.total.toFixed(2)}</div>
+                        <div class="text-sm text-gray-500">Tax: $${invoice.tax.toFixed(2)}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${formatDate(invoice.invoiceDate)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${formatDate(invoice.dueDate)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass} capitalize">
+                            ${invoice.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="viewInvoiceDetails('${invoice.id}')" class="text-blue-600 hover:text-blue-900 mr-3">View</button>
+                        <button onclick="downloadInvoice('${invoice.id}')" class="text-teal-600 hover:text-teal-900 mr-3">Download</button>
+                        ${invoice.status !== 'paid' ? `<button onclick="markAsPaid('${invoice.id}')" class="text-green-600 hover:text-green-900">Mark Paid</button>` : ''}
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+
+            // Animate rows
+            anime({
+                targets: '.invoice-item',
+                translateY: [20, 0],
+                opacity: [0, 1],
+                delay: anime.stagger(50),
+                duration: 600,
+                easing: 'easeOutQuart'
+            });
+
+            updateFinancialStats();
+        }
+
+        function initializeRevenueChart() {
+            const chartElement = document.getElementById('revenue-trends-chart');
+            if (!chartElement) return;
+
+            const chart = echarts.init(chartElement);
+            
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'cross',
+                        label: {
+                            backgroundColor: '#6a7985'
+                        }
+                    }
+                },
+                legend: {
+                    data: ['Revenue', 'Outstanding', 'Collections']
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: [
+                    {
+                        type: 'category',
+                        boundaryGap: false,
+                        data: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep']
+                    }
+                ],
+                yAxis: [
+                    {
+                        type: 'value'
+                    }
+                ],
+                series: [
+                    {
+                        name: 'Revenue',
+                        type: 'line',
+                        smooth: true,
+                        lineStyle: {
+                            color: '#2563eb'
+                        },
+                        areaStyle: {
+                            color: {
+                                type: 'linear',
+                                x: 0,
+                                y: 0,
+                                x2: 0,
+                                y2: 1,
+                                colorStops: [{
+                                    offset: 0, color: 'rgba(37, 99, 235, 0.3)'
+                                }, {
+                                    offset: 1, color: 'rgba(37, 99, 235, 0.05)'
+                                }]
+                            }
+                        },
+                        data: [12000, 15000, 18000, 14000, 22000, 19000, 25000, 21000, 24000]
+                    },
+                    {
+                        name: 'Outstanding',
+                        type: 'line',
+                        smooth: true,
+                        lineStyle: {
+                            color: '#dc2626'
+                        },
+                        data: [2000, 3000, 2500, 4000, 3500, 5000, 4500, 6000, 5500]
+                    },
+                    {
+                        name: 'Collections',
+                        type: 'line',
+                        smooth: true,
+                        lineStyle: {
+                            color: '#059669'
+                        },
+                        data: [10000, 12000, 15500, 10000, 18500, 14000, 20500, 15000, 18500]
+                    }
+                ]
+            };
+
+            chart.setOption(option);
+            
+            // Make chart responsive
+            window.addEventListener('resize', function() {
+                chart.resize();
+            });
+        }
+
+        function initializeInvoiceFilters() {
+            const searchInput = document.getElementById('invoice-search');
+            const statusFilter = document.getElementById('invoice-status-filter');
+            const dateFilter = document.getElementById('invoice-date-filter');
+
+            searchInput.addEventListener('input', filterInvoices);
+            statusFilter.addEventListener('change', filterInvoices);
+            dateFilter.addEventListener('change', filterInvoices);
+        }
+
+        function filterInvoices() {
+            const searchTerm = document.getElementById('invoice-search').value.toLowerCase();
+            const statusFilter = document.getElementById('invoice-status-filter').value;
+            const dateFilter = document.getElementById('invoice-date-filter').value;
+
+            let filteredInvoices = invoicesData.filter(invoice => {
+                const matchesSearch = invoice.id.toLowerCase().includes(searchTerm) ||
+                                    invoice.patientName.toLowerCase().includes(searchTerm) ||
+                                    invoice.total.toString().includes(searchTerm);
+                
+                const matchesStatus = !statusFilter || invoice.status === statusFilter;
+                const matchesDate = !dateFilter || isWithinDateRange(invoice.invoiceDate, dateFilter);
+                
+                return matchesSearch && matchesStatus && matchesDate;
+            });
+
+            // Re-render table with filtered data
+            const tbody = document.getElementById('invoices-table-body');
+            tbody.innerHTML = '';
+
+            filteredInvoices.forEach(invoice => {
+                const row = document.createElement('tr');
+                row.className = 'invoice-item hover:bg-gray-50 transition-colors';
+                
+                const statusClass = getStatusClass(invoice.status);
+                const services = invoice.items.map(item => item.description).join(', ');
+
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${invoice.id}</div>
+                        <div class="text-sm text-gray-500">Dr. ${invoice.doctorName}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img class="w-10 h-10 rounded-full" src="${invoice.patientAvatar}" alt="${invoice.patientName}">
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${invoice.patientName}</div>
+                                <div class="text-sm text-gray-500">ID: ${invoice.patientId}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm text-gray-900 truncate max-w-xs">${services}</div>
+                        <div class="text-sm text-gray-500">${invoice.items.length} items</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">$${invoice.total.toFixed(2)}</div>
+                        <div class="text-sm text-gray-500">Tax: $${invoice.tax.toFixed(2)}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${formatDate(invoice.invoiceDate)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${formatDate(invoice.dueDate)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass} capitalize">
+                            ${invoice.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="viewInvoiceDetails('${invoice.id}')" class="text-blue-600 hover:text-blue-900 mr-3">View</button>
+                        <button onclick="downloadInvoice('${invoice.id}')" class="text-teal-600 hover:text-teal-900 mr-3">Download</button>
+                        ${invoice.status !== 'paid' ? `<button onclick="markAsPaid('${invoice.id}')" class="text-green-600 hover:text-green-900">Mark Paid</button>` : ''}
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+
+            // Animate filtered rows
+            anime({
+                targets: '.invoice-item',
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                delay: anime.stagger(30),
+                duration: 400,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        function isWithinDateRange(dateString, filterType) {
+            const date = new Date(dateString);
+            const now = new Date();
+            
+            switch (filterType) {
+                case 'today':
+                    return date.toDateString() === now.toDateString();
+                case 'week':
+                    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                    return date >= weekAgo && date <= now;
+                case 'month':
+                    return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+                case 'year':
+                    return date.getFullYear() === now.getFullYear();
+                default:
+                    return true;
+            }
+        }
+
+        function getStatusClass(status) {
+            switch (status) {
+                case 'paid': return 'status-paid';
+                case 'pending': return 'status-pending';
+                case 'overdue': return 'status-overdue';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        function updateFinancialStats() {
+            const totalRevenue = invoicesData.reduce((sum, invoice) => sum + invoice.total, 0);
+            const pendingAmount = invoicesData.filter(inv => inv.status === 'pending').reduce((sum, invoice) => sum + invoice.total, 0);
+            const overdueAmount = invoicesData.filter(inv => inv.status === 'overdue').reduce((sum, invoice) => sum + invoice.total, 0);
+
+            document.getElementById('total-revenue').textContent = '$' + totalRevenue.toLocaleString();
+            document.getElementById('total-invoices').textContent = invoicesData.length;
+            document.getElementById('pending-payments').textContent = '$' + pendingAmount.toLocaleString();
+            document.getElementById('overdue-amount').textContent = '$' + overdueAmount.toLocaleString();
+        }
+
+        function showCreateInvoiceModal() {
+            const modal = document.getElementById('create-invoice-modal');
+            modal.classList.remove('hidden');
+            
+            // Add default item
+            invoiceItems = [];
+            addInvoiceItem();
+            
+            anime({
+                targets: modal.querySelector('.bg-white'),
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        function hideCreateInvoiceModal() {
+            const modal = document.getElementById('create-invoice-modal');
+            
+            anime({
+                targets: modal.querySelector('.bg-white'),
+                scale: [1, 0.8],
+                opacity: [1, 0],
+                duration: 200,
+                easing: 'easeInQuart',
+                complete: function() {
+                    modal.classList.add('hidden');
+                    document.getElementById('create-invoice-form').reset();
+                    invoiceItems = [];
+                }
+            });
+        }
+
+        function addInvoiceItem() {
+            const container = document.getElementById('invoice-items-container');
+            const itemIndex = invoiceItems.length;
+            
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'grid grid-cols-12 gap-4 p-4 border border-gray-200 rounded-lg';
+            itemDiv.innerHTML = `
+                <div class="col-span-5">
+                    <input type="text" name="items[${itemIndex}][description]" placeholder="Service/Item Description" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                <div class="col-span-2">
+                    <input type="number" name="items[${itemIndex}][quantity]" placeholder="Qty" value="1" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 quantity-input" required>
+                </div>
+                <div class="col-span-2">
+                    <input type="number" name="items[${itemIndex}][rate]" placeholder="Rate" step="0.01" min="0" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 rate-input" required>
+                </div>
+                <div class="col-span-2">
+                    <input type="number" name="items[${itemIndex}][amount]" placeholder="Amount" step="0.01" class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 amount-input" readonly>
+                </div>
+                <div class="col-span-1">
+                    <button type="button" onclick="removeInvoiceItem(${itemIndex})" class="w-full px-3 py-2 text-red-600 hover:text-red-800 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            
+            container.appendChild(itemDiv);
+            invoiceItems.push(itemIndex);
+            
+            // Add event listeners for calculations
+            const quantityInput = itemDiv.querySelector('.quantity-input');
+            const rateInput = itemDiv.querySelector('.rate-input');
+            const amountInput = itemDiv.querySelector('.amount-input');
+            
+            const calculateAmount = () => {
+                const quantity = parseFloat(quantityInput.value) || 0;
+                const rate = parseFloat(rateInput.value) || 0;
+                amountInput.value = (quantity * rate).toFixed(2);
+                updateInvoiceSummary();
+            };
+            
+            quantityInput.addEventListener('input', calculateAmount);
+            rateInput.addEventListener('input', calculateAmount);
+        }
+
+        function removeInvoiceItem(index) {
+            const container = document.getElementById('invoice-items-container');
+            const items = container.children;
+            
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].querySelector(`[name="items[${index}][description]"]`)) {
+                    items[i].remove();
+                    invoiceItems = invoiceItems.filter(item => item !== index);
+                    updateInvoiceSummary();
+                    break;
+                }
+            }
+        }
+
+        function updateInvoiceSummary() {
+            let subtotal = 0;
+            
+            invoiceItems.forEach(index => {
+                const amountInput = document.querySelector(`[name="items[${index}][amount]"]`);
+                if (amountInput) {
+                    subtotal += parseFloat(amountInput.value) || 0;
+                }
+            });
+            
+            const tax = subtotal * 0.08; // 8% tax
+            const total = subtotal + tax;
+            
+            document.getElementById('invoice-subtotal').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('invoice-tax').textContent = '$' + tax.toFixed(2);
+            document.getElementById('invoice-total').textContent = '$' + total.toFixed(2);
+        }
+
+        function showPaymentModal() {
+            const modal = document.getElementById('payment-modal');
+            modal.classList.remove('hidden');
+            
+            anime({
+                targets: modal.querySelector('.bg-white'),
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        function hidePaymentModal() {
+            const modal = document.getElementById('payment-modal');
+            
+            anime({
+                targets: modal.querySelector('.bg-white'),
+                scale: [1, 0.8],
+                opacity: [1, 0],
+                duration: 200,
+                easing: 'easeInQuart',
+                complete: function() {
+                    modal.classList.add('hidden');
+                    document.getElementById('payment-form').reset();
+                }
+            });
+        }
+
+        function viewInvoiceDetails(invoiceId) {
+            MedFlow.showNotification('Invoice details coming soon!', 'info');
+        }
+
+        function downloadInvoice(invoiceId) {
+            MedFlow.showNotification('Invoice download coming soon!', 'info');
+        }
+
+        function markAsPaid(invoiceId) {
+            if (confirm('Are you sure you want to mark this invoice as paid?')) {
+                const invoice = invoicesData.find(inv => inv.id === invoiceId);
+                if (invoice) {
+                    invoice.status = 'paid';
+                    renderInvoicesTable();
+                    MedFlow.showNotification('Invoice marked as paid!', 'success');
+                }
+            }
+        }
+
+        function generateReport() {
+            MedFlow.showNotification('Report generation coming soon!', 'info');
+        }
+
+        function exportInvoices() {
+            MedFlow.showNotification('Export functionality coming soon!', 'info');
+        }
+
+        function showBulkPaymentModal() {
+            MedFlow.showNotification('Bulk payment functionality coming soon!', 'info');
+        }
+
+        // Handle create invoice form submission
+        document.getElementById('create-invoice-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const invoiceData = Object.fromEntries(formData.entries());
+            
+            // Process items
+            const items = [];
+            invoiceItems.forEach(index => {
+                const description = formData.get(`items[${index}][description]`);
+                const quantity = parseFloat(formData.get(`items[${index}][quantity]`));
+                const rate = parseFloat(formData.get(`items[${index}][rate]`));
+                const amount = parseFloat(formData.get(`items[${index}][amount]`));
+                
+                if (description && quantity && rate) {
+                    items.push({ description, quantity, rate, amount });
+                }
+            });
+            
+            // Calculate totals
+            const subtotal = items.reduce((sum, item) => sum + item.amount, 0);
+            const tax = subtotal * 0.08;
+            const total = subtotal + tax;
+            
+            // Get patient and doctor details
+            const patients = {
+                'P001': { name: 'John Smith', avatar: 'resources/patient-avatars/patient-1.png' },
+                'P002': { name: 'Sarah Johnson', avatar: 'resources/patient-avatars/patient-2.png' },
+                'P003': { name: 'Michael Davis', avatar: 'resources/patient-avatars/patient-3.png' },
+                'P004': { name: 'Emily Wilson', avatar: 'resources/patient-avatars/patient-1.png' },
+                'P005': { name: 'David Brown', avatar: 'resources/patient-avatars/patient-2.png' }
+            };
+
+            const doctors = {
+                'DR001': { name: 'Dr. Sarah Smith', avatar: 'resources/doctor-1.png' },
+                'DR002': { name: 'Dr. Michael Johnson', avatar: 'resources/doctor-2.png' },
+                'DR003': { name: 'Dr. Emily Williams', avatar: 'resources/doctor-3.png' },
+                'DR004': { name: 'Dr. David Brown', avatar: 'resources/doctor-1.png' }
+            };
+            
+            // Add new invoice
+            const newInvoice = {
+                id: 'INV' + String(invoicesData.length + 1).padStart(3, '0'),
+                patientId: invoiceData.patientId,
+                patientName: patients[invoiceData.patientId]?.name || 'Unknown Patient',
+                patientAvatar: patients[invoiceData.patientId]?.avatar || 'resources/patient-avatars/patient-1.png',
+                doctorId: invoiceData.doctorId,
+                doctorName: doctors[invoiceData.doctorId]?.name || 'Unknown Doctor',
+                doctorAvatar: doctors[invoiceData.doctorId]?.avatar || 'resources/doctor-1.png',
+                invoiceDate: invoiceData.invoiceDate,
+                dueDate: invoiceData.dueDate,
+                status: 'pending',
+                subtotal: subtotal,
+                tax: tax,
+                total: total,
+                items: items,
+                notes: invoiceData.notes
+            };
+            
+            invoicesData.unshift(newInvoice);
+            renderInvoicesTable();
+            
+            // Close modal and show success
+            hideCreateInvoiceModal();
+            MedFlow.showNotification('Invoice created successfully!', 'success');
+        }
+
+        // Handle payment form submission
+        document.getElementById('payment-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const paymentData = Object.fromEntries(formData.entries());
+            
+            // Update invoice status
+            const invoice = invoicesData.find(inv => inv.id === paymentData.invoiceId);
+            if (invoice) {
+                invoice.status = 'paid';
+                renderInvoicesTable();
+                hidePaymentModal();
+                MedFlow.showNotification('Payment recorded successfully!', 'success');
+            }
+        });
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+    </script>
+</body>
+</html>

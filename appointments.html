@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments - MedFlow Clinic Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .gradient-text { background: linear-gradient(135deg, #2563eb, #0891b2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .medical-gradient { background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); }
+        .calendar-day { min-height: 120px; }
+        .appointment-card { transition: all 0.2s ease; }
+        .appointment-card:hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .status-scheduled { background: #dbeafe; color: #1e40af; }
+        .status-confirmed { background: #dcfce7; color: #166534; }
+        .status-completed { background: #f3e8ff; color: #7c3aed; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold gradient-text">MedFlow</h1>
+                    </div>
+                    <div class="hidden md:block ml-10">
+                        <div class="flex items-baseline space-x-4">
+                            <a href="index.html" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors">Dashboard</a>
+                            <a href="patients.html" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors">Patients</a>
+                            <a href="doctors.html" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors">Doctors</a>
+                            <a href="appointments.html" class="bg-blue-100 text-blue-700 px-3 py-2 rounded-md text-sm font-medium">Appointments</a>
+                            <a href="billing.html" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors">Billing</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="bg-gray-100 p-2 rounded-full text-gray-600 hover:text-gray-900 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5-5-5h5v-12"></path>
+                        </svg>
+                    </button>
+                    <div class="relative">
+                        <img class="w-8 h-8 rounded-full" src="resources/doctor-1.png" alt="Admin">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="medical-gradient">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900">Appointment Management</h2>
+                    <p class="text-gray-600 mt-2">Schedule, manage, and track patient appointments</p>
+                </div>
+                <button onclick="showBookAppointmentModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105">
+                    <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    Book Appointment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Appointment Statistics -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-blue-100">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Today's Appointments</p>
+                        <p class="text-2xl font-bold text-gray-900" id="today-appointments">23</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-green-100">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Confirmed</p>
+                        <p class="text-2xl font-bold text-gray-900">18</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-orange-100">
+                        <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Pending</p>
+                        <p class="text-2xl font-bold text-gray-900">5</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-red-100">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Cancelled</p>
+                        <p class="text-2xl font-bold text-gray-900">2</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar and Filters -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-8">
+            <!-- Calendar -->
+            <div class="lg:col-span-3 bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900">Appointment Calendar</h3>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <button onclick="previousMonth()" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                                </svg>
+                            </button>
+                            <h4 class="text-lg font-medium text-gray-900" id="calendar-month">September 2024</h4>
+                            <button onclick="nextMonth()" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="setCalendarView('month')" class="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-md">Month</button>
+                            <button onclick="setCalendarView('week')" class="px-3 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded-md">Week</button>
+                            <button onclick="setCalendarView('day')" class="px-3 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded-md">Day</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Calendar Grid -->
+                <div class="grid grid-cols-7 gap-1 mb-4">
+                    <div class="text-center py-2 text-sm font-medium text-gray-500">Sun</div>
+                    <div class="text-center py-2 text-sm font-medium text-gray-500">Mon</div>
+                    <div class="text-center py-2 text-sm font-medium text-gray-500">Tue</div>
+                    <div class="text-center py-2 text-sm font-medium text-gray-500">Wed</div>
+                    <div class="text-center py-2 text-sm font-medium text-gray-500">Thu</div>
+                    <div class="text-center py-2 text-sm font-medium text-gray-500">Fri</div>
+                    <div class="text-center py-2 text-sm font-medium text-gray-500">Sat</div>
+                </div>
+                
+                <div id="calendar-grid" class="grid grid-cols-7 gap-1">
+                    <!-- Calendar days will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Filters and Quick Actions -->
+            <div class="space-y-6">
+                <!-- Filters -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Filters</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Doctor</label>
+                            <select id="doctor-filter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">All Doctors</option>
+                                <option value="dr-smith">Dr. Sarah Smith</option>
+                                <option value="dr-johnson">Dr. Michael Johnson</option>
+                                <option value="dr-williams">Dr. Emily Williams</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                            <select id="status-filter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">All Status</option>
+                                <option value="scheduled">Scheduled</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Date Range</label>
+                            <input type="date" id="date-filter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Appointments -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Today's Schedule</h3>
+                    <div id="today-appointments-list" class="space-y-3">
+                        <!-- Today's appointments will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointments List -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-gray-900">All Appointments</h3>
+                    <div class="flex space-x-2">
+                        <button onclick="exportAppointments()" class="px-4 py-2 text-sm bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors">Export</button>
+                        <button onclick="showBulkActions()" class="px-4 py-2 text-sm bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors">Bulk Actions</button>
+                    </div>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Doctor</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointments-table-body" class="bg-white divide-y divide-gray-200">
+                        <!-- Appointment rows will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Appointment Modal -->
+    <div id="book-appointment-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg p-6 w-full max-w-2xl max-h-screen overflow-y-auto">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Book New Appointment</h3>
+                <form id="book-appointment-form">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Patient *</label>
+                            <select name="patientId" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                                <option value="">Select Patient</option>
+                                <option value="P001">John Smith</option>
+                                <option value="P002">Sarah Johnson</option>
+                                <option value="P003">Michael Davis</option>
+                                <option value="P004">Emily Wilson</option>
+                                <option value="P005">David Brown</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Doctor *</label>
+                            <select name="doctorId" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                                <option value="">Select Doctor</option>
+                                <option value="DR001">Dr. Sarah Smith</option>
+                                <option value="DR002">Dr. Michael Johnson</option>
+                                <option value="DR003">Dr. Emily Williams</option>
+                                <option value="DR004">Dr. David Brown</option>
+                                <option value="DR005">Dr. Lisa Davis</option>
+                                <option value="DR006">Dr. Robert Miller</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Date *</label>
+                            <input type="date" name="date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Time *</label>
+                            <select name="time" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                                <option value="">Select Time</option>
+                                <option value="09:00">9:00 AM</option>
+                                <option value="09:30">9:30 AM</option>
+                                <option value="10:00">10:00 AM</option>
+                                <option value="10:30">10:30 AM</option>
+                                <option value="11:00">11:00 AM</option>
+                                <option value="11:30">11:30 AM</option>
+                                <option value="14:00">2:00 PM</option>
+                                <option value="14:30">2:30 PM</option>
+                                <option value="15:00">3:00 PM</option>
+                                <option value="15:30">3:30 PM</option>
+                                <option value="16:00">4:00 PM</option>
+                                <option value="16:30">4:30 PM</option>
+                                <option value="17:00">5:00 PM</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Appointment Type</label>
+                            <select name="type" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                <option value="consultation">Consultation</option>
+                                <option value="follow-up">Follow-up</option>
+                                <option value="checkup">Regular Checkup</option>
+                                <option value="emergency">Emergency</option>
+                                <option value="surgery">Surgery</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Duration (minutes)</label>
+                            <select name="duration" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                                <option value="30">30 minutes</option>
+                                <option value="45">45 minutes</option>
+                                <option value="60">1 hour</option>
+                                <option value="90">1.5 hours</option>
+                                <option value="120">2 hours</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+                            <textarea name="notes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" placeholder="Any special notes or symptoms..."></textarea>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" onclick="hideBookAppointmentModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors">Book Appointment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Details Modal -->
+    <div id="appointment-details-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg p-6 w-full max-w-2xl max-h-screen overflow-y-auto">
+                <div id="appointment-details-content">
+                    <!-- Appointment details will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center">
+                <p class="text-gray-600 text-sm">© 2024 MedFlow Clinic Management System. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Appointment management specific functionality
+        let appointmentsData = [];
+        let currentDate = new Date();
+        let currentView = 'month';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAppointmentsData();
+            initializeCalendar();
+            initializeAppointmentFilters();
+        });
+
+        function loadAppointmentsData() {
+            appointmentsData = [
+                {
+                    id: 'APT001',
+                    patientId: 'P001',
+                    patientName: 'John Smith',
+                    patientAvatar: 'resources/patient-avatars/patient-1.png',
+                    doctorId: 'DR001',
+                    doctorName: 'Dr. Sarah Smith',
+                    doctorAvatar: 'resources/doctor-1.png',
+                    date: '2024-09-15',
+                    time: '10:00',
+                    duration: 60,
+                    type: 'consultation',
+                    status: 'confirmed',
+                    notes: 'Regular checkup for hypertension management',
+                    room: '101'
+                },
+                {
+                    id: 'APT002',
+                    patientId: 'P002',
+                    patientName: 'Sarah Johnson',
+                    patientAvatar: 'resources/patient-avatars/patient-2.png',
+                    doctorId: 'DR002',
+                    doctorName: 'Dr. Michael Johnson',
+                    doctorAvatar: 'resources/doctor-2.png',
+                    date: '2024-09-15',
+                    time: '14:30',
+                    duration: 45,
+                    type: 'follow-up',
+                    status: 'scheduled',
+                    notes: 'Follow-up after neurological examination',
+                    room: '102'
+                },
+                {
+                    id: 'APT003',
+                    patientId: 'P003',
+                    patientName: 'Michael Davis',
+                    patientAvatar: 'resources/patient-avatars/patient-3.png',
+                    doctorId: 'DR003',
+                    doctorName: 'Dr. Emily Williams',
+                    doctorAvatar: 'resources/doctor-3.png',
+                    date: '2024-09-16',
+                    time: '09:30',
+                    duration: 30,
+                    type: 'checkup',
+                    status: 'completed',
+                    notes: 'Annual physical examination',
+                    room: '103'
+                },
+                {
+                    id: 'APT004',
+                    patientId: 'P004',
+                    patientName: 'Emily Wilson',
+                    patientAvatar: 'resources/patient-avatars/patient-1.png',
+                    doctorId: 'DR004',
+                    doctorName: 'Dr. David Brown',
+                    doctorAvatar: 'resources/doctor-1.png',
+                    date: '2024-09-16',
+                    time: '11:00',
+                    duration: 60,
+                    type: 'consultation',
+                    status: 'confirmed',
+                    notes: 'Knee pain consultation',
+                    room: '104'
+                },
+                {
+                    id: 'APT005',
+                    patientId: 'P005',
+                    patientName: 'David Brown',
+                    patientAvatar: 'resources/patient-avatars/patient-2.png',
+                    doctorId: 'DR005',
+                    doctorName: 'Dr. Lisa Davis',
+                    doctorAvatar: 'resources/doctor-2.png',
+                    date: '2024-09-17',
+                    time: '15:00',
+                    duration: 30,
+                    type: 'consultation',
+                    status: 'cancelled',
+                    notes: 'Skin rash examination - Patient cancelled',
+                    room: '105'
+                },
+                {
+                    id: 'APT006',
+                    patientId: 'P001',
+                    patientName: 'John Smith',
+                    patientAvatar: 'resources/patient-avatars/patient-1.png',
+                    doctorId: 'DR006',
+                    doctorName: 'Dr. Robert Miller',
+                    doctorAvatar: 'resources/doctor-3.png',
+                    date: '2024-09-18',
+                    time: '16:00',
+                    duration: 45,
+                    type: 'follow-up',
+                    status: 'scheduled',
+                    notes: 'Diabetes management follow-up',
+                    room: '106'
+                }
+            ];
+
+            renderAppointmentsTable();
+            renderTodayAppointmentsList();
+        }
+
+        function renderAppointmentsTable() {
+            const tbody = document.getElementById('appointments-table-body');
+            tbody.innerHTML = '';
+
+            appointmentsData.forEach(appointment => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50 transition-colors';
+                
+                const statusClass = getStatusClass(appointment.status);
+
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img class="w-10 h-10 rounded-full" src="${appointment.patientAvatar}" alt="${appointment.patientName}">
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${appointment.patientName}</div>
+                                <div class="text-sm text-gray-500">ID: ${appointment.patientId}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img class="w-10 h-10 rounded-full" src="${appointment.doctorAvatar}" alt="${appointment.doctorName}">
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${appointment.doctorName}</div>
+                                <div class="text-sm text-gray-500">Room ${appointment.room}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${formatDate(appointment.date)}</div>
+                        <div class="text-sm text-gray-500">${formatTime(appointment.time)} (${appointment.duration}min)</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="text-sm text-gray-900 capitalize">${appointment.type}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass} capitalize">
+                            ${appointment.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="viewAppointmentDetails('${appointment.id}')" class="text-blue-600 hover:text-blue-900 mr-3">View</button>
+                        <button onclick="editAppointment('${appointment.id}')" class="text-teal-600 hover:text-teal-900 mr-3">Edit</button>
+                        <button onclick="cancelAppointment('${appointment.id}')" class="text-red-600 hover:text-red-900">Cancel</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+
+            // Animate rows
+            anime({
+                targets: '#appointments-table-body tr',
+                translateY: [20, 0],
+                opacity: [0, 1],
+                delay: anime.stagger(50),
+                duration: 600,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        function renderTodayAppointmentsList() {
+            const container = document.getElementById('today-appointments-list');
+            container.innerHTML = '';
+
+            const today = new Date().toISOString().split('T')[0];
+            const todayAppointments = appointmentsData.filter(apt => apt.date === today);
+
+            if (todayAppointments.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-sm">No appointments today</p>';
+                return;
+            }
+
+            todayAppointments.forEach(appointment => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center space-x-3 p-3 bg-gray-50 rounded-lg appointment-card';
+                
+                const statusClass = getStatusClass(appointment.status);
+
+                item.innerHTML = `
+                    <img class="w-8 h-8 rounded-full" src="${appointment.patientAvatar}" alt="${appointment.patientName}">
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-gray-900">${appointment.patientName}</p>
+                        <p class="text-xs text-gray-500">${appointment.doctorName}</p>
+                        <p class="text-xs text-gray-500">${formatTime(appointment.time)}</p>
+                    </div>
+                    <span class="px-2 py-1 text-xs font-semibold rounded-full ${statusClass} capitalize">
+                        ${appointment.status}
+                    </span>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+
+        function initializeCalendar() {
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            // Update month display
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                              'July', 'August', 'September', 'October', 'November', 'December'];
+            document.getElementById('calendar-month').textContent = `${monthNames[month]} ${year}`;
+
+            // Get first day of month and number of days
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+
+            // Add empty cells for days before month starts
+            for (let i = 0; i < firstDay; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'calendar-day border border-gray-100 p-2';
+                grid.appendChild(cell);
+            }
+
+            // Add days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const cell = document.createElement('div');
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === day;
+                
+                cell.className = `calendar-day border border-gray-100 p-2 cursor-pointer hover:bg-blue-50 transition-colors ${isToday ? 'bg-blue-100' : 'bg-white'}`;
+                cell.onclick = () => selectDate(dateStr);
+
+                const dayNumber = document.createElement('div');
+                dayNumber.className = `text-sm font-medium mb-1 ${isToday ? 'text-blue-700' : 'text-gray-900'}`;
+                dayNumber.textContent = day;
+                cell.appendChild(dayNumber);
+
+                // Add appointments for this day
+                const dayAppointments = appointmentsData.filter(apt => apt.date === dateStr);
+                dayAppointments.forEach(appointment => {
+                    const aptElement = document.createElement('div');
+                    const statusClass = getStatusClass(appointment.status);
+                    aptElement.className = `text-xs px-1 py-0.5 rounded mb-1 ${statusClass} truncate`;
+                    aptElement.textContent = `${appointment.time} ${appointment.patientName}`;
+                    cell.appendChild(aptElement);
+                });
+
+                grid.appendChild(cell);
+            }
+
+            // Animate calendar
+            anime({
+                targets: '.calendar-day',
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                delay: anime.stagger(20),
+                duration: 400,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        function initializeAppointmentFilters() {
+            const doctorFilter = document.getElementById('doctor-filter');
+            const statusFilter = document.getElementById('status-filter');
+            const dateFilter = document.getElementById('date-filter');
+
+            doctorFilter.addEventListener('change', filterAppointments);
+            statusFilter.addEventListener('change', filterAppointments);
+            dateFilter.addEventListener('change', filterAppointments);
+        }
+
+        function filterAppointments() {
+            const doctorFilter = document.getElementById('doctor-filter').value;
+            const statusFilter = document.getElementById('status-filter').value;
+            const dateFilter = document.getElementById('date-filter').value;
+
+            let filteredAppointments = appointmentsData.filter(appointment => {
+                const matchesDoctor = !doctorFilter || appointment.doctorId === doctorFilter;
+                const matchesStatus = !statusFilter || appointment.status === statusFilter;
+                const matchesDate = !dateFilter || appointment.date === dateFilter;
+                
+                return matchesDoctor && matchesStatus && matchesDate;
+            });
+
+            // Re-render table with filtered data
+            const tbody = document.getElementById('appointments-table-body');
+            tbody.innerHTML = '';
+
+            filteredAppointments.forEach(appointment => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50 transition-colors';
+                
+                const statusClass = getStatusClass(appointment.status);
+
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img class="w-10 h-10 rounded-full" src="${appointment.patientAvatar}" alt="${appointment.patientName}">
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${appointment.patientName}</div>
+                                <div class="text-sm text-gray-500">ID: ${appointment.patientId}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img class="w-10 h-10 rounded-full" src="${appointment.doctorAvatar}" alt="${appointment.doctorName}">
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${appointment.doctorName}</div>
+                                <div class="text-sm text-gray-500">Room ${appointment.room}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${formatDate(appointment.date)}</div>
+                        <div class="text-sm text-gray-500">${formatTime(appointment.time)} (${appointment.duration}min)</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="text-sm text-gray-900 capitalize">${appointment.type}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass} capitalize">
+                            ${appointment.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="viewAppointmentDetails('${appointment.id}')" class="text-blue-600 hover:text-blue-900 mr-3">View</button>
+                        <button onclick="editAppointment('${appointment.id}')" class="text-teal-600 hover:text-teal-900 mr-3">Edit</button>
+                        <button onclick="cancelAppointment('${appointment.id}')" class="text-red-600 hover:text-red-900">Cancel</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function getStatusClass(status) {
+            switch (status) {
+                case 'scheduled': return 'status-scheduled';
+                case 'confirmed': return 'status-confirmed';
+                case 'completed': return 'status-completed';
+                case 'cancelled': return 'status-cancelled';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        function showBookAppointmentModal() {
+            const modal = document.getElementById('book-appointment-modal');
+            modal.classList.remove('hidden');
+            
+            anime({
+                targets: modal.querySelector('.bg-white'),
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        function hideBookAppointmentModal() {
+            const modal = document.getElementById('book-appointment-modal');
+            
+            anime({
+                targets: modal.querySelector('.bg-white'),
+                scale: [1, 0.8],
+                opacity: [1, 0],
+                duration: 200,
+                easing: 'easeInQuart',
+                complete: function() {
+                    modal.classList.add('hidden');
+                    document.getElementById('book-appointment-form').reset();
+                }
+            });
+        }
+
+        function viewAppointmentDetails(appointmentId) {
+            const appointment = appointmentsData.find(a => a.id === appointmentId);
+            if (!appointment) return;
+
+            const modal = document.getElementById('appointment-details-modal');
+            const content = document.getElementById('appointment-details-content');
+            
+            const statusClass = getStatusClass(appointment.status);
+
+            content.innerHTML = `
+                <div class="flex justify-between items-start mb-6">
+                    <h3 class="text-xl font-semibold text-gray-900">Appointment Details</h3>
+                    <button onclick="closeAppointmentDetailsModal()" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Patient</label>
+                        <div class="flex items-center mt-1">
+                            <img class="w-10 h-10 rounded-full" src="${appointment.patientAvatar}" alt="${appointment.patientName}">
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900">${appointment.patientName}</p>
+                                <p class="text-sm text-gray-500">ID: ${appointment.patientId}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Doctor</label>
+                        <div class="flex items-center mt-1">
+                            <img class="w-10 h-10 rounded-full" src="${appointment.doctorAvatar}" alt="${appointment.doctorName}">
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900">${appointment.doctorName}</p>
+                                <p class="text-sm text-gray-500">Room ${appointment.room}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Date & Time</label>
+                        <p class="text-sm text-gray-900 mt-1">${formatDate(appointment.date)}</p>
+                        <p class="text-sm text-gray-500">${formatTime(appointment.time)} (${appointment.duration} minutes)</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Type</label>
+                        <p class="text-sm text-gray-900 mt-1 capitalize">${appointment.type}</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Status</label>
+                        <span class="inline-block px-2 py-1 text-xs font-semibold rounded-full ${statusClass} capitalize mt-1">
+                            ${appointment.status}
+                        </span>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Appointment ID</label>
+                        <p class="text-sm text-gray-900 mt-1">${appointment.id}</p>
+                    </div>
+                    
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700">Notes</label>
+                        <p class="text-sm text-gray-900 mt-1">${appointment.notes || 'No notes available'}</p>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button onclick="editAppointment('${appointment.id}')" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-md transition-colors">Edit Appointment</button>
+                    <button onclick="closeAppointmentDetailsModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors">Close</button>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            anime({
+                targets: modal.querySelector('.bg-white'),
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+        }
+
+        function closeAppointmentDetailsModal() {
+            const modal = document.getElementById('appointment-details-modal');
+            
+            anime({
+                targets: modal.querySelector('.bg-white'),
+                scale: [1, 0.8],
+                opacity: [1, 0],
+                duration: 200,
+                easing: 'easeInQuart',
+                complete: function() {
+                    modal.classList.add('hidden');
+                }
+            });
+        }
+
+        function editAppointment(appointmentId) {
+            MedFlow.showNotification('Edit functionality coming soon!', 'info');
+        }
+
+        function cancelAppointment(appointmentId) {
+            if (confirm('Are you sure you want to cancel this appointment?')) {
+                const appointment = appointmentsData.find(a => a.id === appointmentId);
+                if (appointment) {
+                    appointment.status = 'cancelled';
+                    renderAppointmentsTable();
+                    renderTodayAppointmentsList();
+                    renderCalendar();
+                    MedFlow.showNotification('Appointment cancelled successfully!', 'success');
+                }
+            }
+        }
+
+        function selectDate(dateStr) {
+            document.getElementById('date-filter').value = dateStr;
+            filterAppointments();
+        }
+
+        function previousMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        }
+
+        function setCalendarView(view) {
+            currentView = view;
+            // Update button states
+            document.querySelectorAll('[onclick*="setCalendarView"]').forEach(btn => {
+                btn.className = 'px-3 py-1 text-sm text-gray-600 hover:bg-gray-100 rounded-md';
+            });
+            event.target.className = 'px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-md';
+            
+            renderCalendar();
+        }
+
+        function exportAppointments() {
+            MedFlow.showNotification('Export functionality coming soon!', 'info');
+        }
+
+        function showBulkActions() {
+            MedFlow.showNotification('Bulk actions functionality coming soon!', 'info');
+        }
+
+        // Handle book appointment form submission
+        document.getElementById('book-appointment-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const appointmentData = Object.fromEntries(formData.entries());
+            
+            // Get patient and doctor details
+            const patients = {
+                'P001': { name: 'John Smith', avatar: 'resources/patient-avatars/patient-1.png' },
+                'P002': { name: 'Sarah Johnson', avatar: 'resources/patient-avatars/patient-2.png' },
+                'P003': { name: 'Michael Davis', avatar: 'resources/patient-avatars/patient-3.png' },
+                'P004': { name: 'Emily Wilson', avatar: 'resources/patient-avatars/patient-1.png' },
+                'P005': { name: 'David Brown', avatar: 'resources/patient-avatars/patient-2.png' }
+            };
+
+            const doctors = {
+                'DR001': { name: 'Dr. Sarah Smith', avatar: 'resources/doctor-1.png', room: '101' },
+                'DR002': { name: 'Dr. Michael Johnson', avatar: 'resources/doctor-2.png', room: '102' },
+                'DR003': { name: 'Dr. Emily Williams', avatar: 'resources/doctor-3.png', room: '103' },
+                'DR004': { name: 'Dr. David Brown', avatar: 'resources/doctor-1.png', room: '104' },
+                'DR005': { name: 'Dr. Lisa Davis', avatar: 'resources/doctor-2.png', room: '105' },
+                'DR006': { name: 'Dr. Robert Miller', avatar: 'resources/doctor-3.png', room: '106' }
+            };
+            
+            // Add new appointment
+            const newAppointment = {
+                id: 'APT' + String(appointmentsData.length + 1).padStart(3, '0'),
+                ...appointmentData,
+                patientName: patients[appointmentData.patientId]?.name || 'Unknown Patient',
+                patientAvatar: patients[appointmentData.patientId]?.avatar || 'resources/patient-avatars/patient-1.png',
+                doctorName: doctors[appointmentData.doctorId]?.name || 'Unknown Doctor',
+                doctorAvatar: doctors[appointmentData.doctorId]?.avatar || 'resources/doctor-1.png',
+                room: doctors[appointmentData.doctorId]?.room || '101',
+                status: 'scheduled',
+                duration: parseInt(appointmentData.duration)
+            };
+            
+            appointmentsData.unshift(newAppointment);
+            renderAppointmentsTable();
+            renderTodayAppointmentsList();
+            renderCalendar();
+            
+            // Close modal and show success
+            hideBookAppointmentModal();
+            MedFlow.showNotification('Appointment booked successfully!', 'success');
+            
+            // Update stats
+            const todayAppointments = appointmentsData.filter(apt => apt.date === new Date().toISOString().split('T')[0]).length;
+            document.getElementById('today-appointments').textContent = todayAppointments;
+        });
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function formatTime(timeString) {
+            const [hours, minutes] = timeString.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour % 12 || 12;
+            return `${displayHour}:${minutes} ${ampm}`;
+        }
+    </script>
+</body>
+</html>
